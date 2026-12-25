@@ -1,0 +1,136 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="230">
+  <Grid.RowDefinitions><RowDefinition Height="92"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+  <Grid x:Name="Bubble" Opacity="0" Visibility="Collapsed" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="6,0,6,8">
+    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="8"/></Grid.RowDefinitions>
+    <Border Background="#FFFDF8" BorderBrush="#D9C7B0" BorderThickness="1.2" CornerRadius="12" Padding="12,7">
+      <TextBlock x:Name="BubbleText" TextWrapping="Wrap" MaxWidth="186" TextAlignment="Center"
+                 FontFamily="Segoe UI" FontSize="13" Foreground="#4A3527"/>
+    </Border>
+    <Path Grid.Row="1" HorizontalAlignment="Center" Margin="0,-1.4,0,0" Data="M0,0 L7,8 L14,0" Fill="#FFFDF8" Stroke="#D9C7B0" StrokeThickness="1.2"/>
+  </Grid>
+
+  <Canvas x:Name="Cat" Grid.Row="1" Width="160" Height="160" HorizontalAlignment="Center" Cursor="Hand">
+    <Ellipse x:Name="Glow" Canvas.Left="4" Canvas.Top="14" Width="152" Height="152" Fill="{DynamicResource Halo}"/>
+    <Canvas>
+      <Path Tag="Cat" Fill="{DynamicResource TailFur}" Data="M100,157 C128,161 142,150 139,134 C137,122 127,116 131,101 C134,90 143,84 150,76 C151,86 156,92 157,104 C160,126 156,150 132,158 C122,161 108,160 100,157 Z"/>
+      <Canvas Tag="Fox">
+        <Path Fill="{DynamicResource TailFur}" Data="M98,157 C124,164 152,158 160,134 C166,112 161,90 144,70 C142,82 135,89 128,99 C119,113 124,127 118,138 C113,147 106,152 98,157 Z"/>
+        <Path Fill="{DynamicResource Belly}" Stroke="{DynamicResource Fur}" StrokeThickness="1.8" StrokeLineJoin="Round" Data="M144,70 C155,83 161,95 162,109 L155,103 L150,111 L144,102 L138,109 L129,98 C136,89 142,82 144,70 Z"/>
+      </Canvas>
+      <Canvas Tag="Axolotl">
+        <Path Fill="{DynamicResource Tip}" Opacity=".75" Data="M100,157 C112,146 122,146 130,132 C138,116 136,98 152,84 C164,102 168,130 154,148 C142,162 114,162 100,157 Z"/>
+        <Path Fill="{DynamicResource Fur}" Data="M100,157 C122,157 138,148 144,130 C148,118 147,102 152,90 C156,106 157,130 146,145 C136,158 114,160 100,157 Z"/>
+      </Canvas>
+      <Canvas.RenderTransform><RotateTransform x:Name="TailTurn" CenterX="108" CenterY="154"/></Canvas.RenderTransform>
+    </Canvas>
+    <Canvas x:Name="Body">
+      <Canvas.RenderTransform><ScaleTransform x:Name="Breath" CenterX="80" CenterY="158"/></Canvas.RenderTransform>
+      <Path Fill="{DynamicResource Fur}" Data="M44,158 C34,122 50,84 80,84 C110,84 126,122 116,158 Z"/>
+      <Ellipse Tag="Cat Axolotl" Canvas.Left="60" Canvas.Top="98" Width="40" Height="50" Fill="{DynamicResource Belly}"/>
+      <Path Tag="Cat" Fill="{DynamicResource Belly}" Data="M52,94 Q80,84 108,94 Q108,106 100,108 Q98,117 90,115 Q86,125 80,121 Q74,125 70,115 Q62,117 60,108 Q52,106 52,94 Z"/>
+      <Canvas Tag="Fox" Opacity=".72">
+        <Ellipse Canvas.Left="60" Canvas.Top="98" Width="40" Height="50" Fill="{DynamicResource Belly}"/>
+        <Path Fill="{DynamicResource Belly}" Data="M52,94 Q80,84 108,94 Q108,106 100,108 Q98,117 90,115 Q86,125 80,121 Q74,125 70,115 Q62,117 60,108 Q52,106 52,94 Z"/>
+      </Canvas>
+      <Ellipse Tag="Cat" Canvas.Left="49" Canvas.Top="142" Width="30" Height="17" Fill="{DynamicResource Belly}"/>
+      <Ellipse Tag="Cat" Canvas.Left="81" Canvas.Top="142" Width="30" Height="17" Fill="{DynamicResource Belly}"/>
+      <Canvas Tag="Fox">
+        <Ellipse Canvas.Left="49" Canvas.Top="141" Width="30" Height="18" Fill="{DynamicResource Line}"/>
+        <Ellipse Canvas.Left="81" Canvas.Top="141" Width="30" Height="18" Fill="{DynamicResource Line}"/>
+      </Canvas>
+      <Canvas Tag="Axolotl">
+        <Path Stroke="{DynamicResource Tip}" StrokeThickness="4.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M54,154 L46,157 M58,153 L56,158 M64,153 L66,158 M106,154 L114,157 M102,153 L104,158 M96,153 L94,158"/>
+        <Ellipse Canvas.Left="50" Canvas.Top="144" Width="22" Height="13" Fill="{DynamicResource Fur}"/>
+        <Ellipse Canvas.Left="88" Canvas.Top="144" Width="22" Height="13" Fill="{DynamicResource Fur}"/>
+        <Path Stroke="{DynamicResource Fur}" StrokeThickness="11" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M50,108 L38,120 M110,108 L122,120"/>
+        <Path Stroke="{DynamicResource Tip}" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M35,119 L30,120 M36,123 L32,127 M40,125 L39,130 M125,119 L130,120 M124,123 L128,127 M120,125 L121,130"/>
+      </Canvas>
+      <Path Tag="Cat Fox" Stroke="{DynamicResource Stripe}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+            Data="M60,152 L60,157 M68,152 L68,157 M92,152 L92,157 M100,152 L100,157"/>
+    </Canvas>
+    <Canvas x:Name="Head">
+      <Canvas.RenderTransform>
+        <TransformGroup><RotateTransform x:Name="HeadTilt" CenterX="80" CenterY="92"/><TranslateTransform x:Name="HeadBob"/></TransformGroup>
+      </Canvas.RenderTransform>
+      <Canvas>
+        <Canvas.RenderTransform><RotateTransform x:Name="EarL" CenterX="56" CenterY="42"/></Canvas.RenderTransform>
+        <Canvas Tag="Fox">
+          <Path Fill="{DynamicResource Fur}" Data="M35,60 C27,36 26,14 30,-3 Q32,-8 37,-4 C51,7 65,19 75,36 Z"/><Path Fill="{DynamicResource Line}" Data="M28,14 C28,7 29,1 30,-3 Q32,-8 37,-4 C43,1 48,5 53,10 C45,9 36,10 28,14 Z"/><Path Fill="{DynamicResource Belly}" Data="M43,46 C38,35 36,26 37,17 C46,21 56,28 62,36 Z"/>
+        </Canvas>
+        <Canvas Tag="Axolotl">
+          <Path Stroke="{DynamicResource Tip}" StrokeThickness="4.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M30.6,36.8 L32.2,27.5 M30.6,36.8 L21.3,38.2 M24.9,30.2 L27.4,22.1 M24.9,30.2 L16.4,30.5 M19.7,22.7 L22.7,15.7 M19.7,22.7 L12.1,22.1 M15.2,14.6 L18.4,8.6 M15.2,14.6 L8.6,13.4 M19.1,53.2 L17.5,43.9 M19.1,53.2 L10.8,57.7 M11.7,49.2 L11.1,40.7 M11.7,49.2 L3.9,52.5 M4.8,44.6 L5.0,37.0 M4.8,44.6 L-2.4,46.8 M-1.3,39.6 L-0.5,32.9 M-1.3,39.6 L-7.9,41.0 M17.1,73.9 L12.5,65.7 M17.1,73.9 L10.8,80.9 M9.7,72.8 L6.3,65.0 M9.7,72.8 L3.5,78.6 M2.8,71.0 L0.5,63.8 M2.8,71.0 L-3.3,75.6 M-3.3,68.8 L-4.7,62.2 M-3.3,68.8 L-9.1,72.2"/>
+          <Path Stroke="{DynamicResource Fur}" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M46,48 Q26,38 14,12 M38,60 Q14,54 -3,38 M36,74 Q12,76 -5,68"/>
+        </Canvas>
+        <Path Tag="Cat" Fill="{DynamicResource EarFur}" Data="M37,58 C31,38 29,18 34,5 Q37,0 42,4 C54,11 66,21 74,34 Z"/>
+        <Path Tag="Cat" Fill="{DynamicResource Inner}" Data="M44,42 C40,32 39,22 40,14 C48,19 56,26 61,34 Z"/>
+      </Canvas>
+      <Canvas>
+        <Canvas.RenderTransform><RotateTransform x:Name="EarR" CenterX="104" CenterY="42"/></Canvas.RenderTransform>
+        <Canvas Tag="Fox">
+          <Path Fill="{DynamicResource Fur}" Data="M125,60 C133,36 134,14 130,-3 Q128,-8 123,-4 C109,7 95,19 85,36 Z"/><Path Fill="{DynamicResource Line}" Data="M132,14 C132,7 131,1 130,-3 Q128,-8 123,-4 C117,1 112,5 107,10 C115,9 124,10 132,14 Z"/><Path Fill="{DynamicResource Belly}" Data="M117,46 C122,35 124,26 123,17 C114,21 104,28 98,36 Z"/>
+        </Canvas>
+        <Canvas Tag="Axolotl">
+          <Path Stroke="{DynamicResource Tip}" StrokeThickness="4.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M129.4,36.8 L127.8,27.5 M129.4,36.8 L138.7,38.2 M135.1,30.2 L132.6,22.1 M135.1,30.2 L143.6,30.5 M140.3,22.7 L137.3,15.7 M140.3,22.7 L147.9,22.1 M144.8,14.6 L141.6,8.6 M144.8,14.6 L151.4,13.4 M140.9,53.2 L142.5,43.9 M140.9,53.2 L149.2,57.7 M148.3,49.2 L148.9,40.7 M148.3,49.2 L156.1,52.5 M155.2,44.6 L155.0,37.0 M155.2,44.6 L162.4,46.8 M161.3,39.6 L160.5,32.9 M161.3,39.6 L167.9,41.0 M142.9,73.9 L147.5,65.7 M142.9,73.9 L149.2,80.9 M150.3,72.8 L153.7,65.0 M150.3,72.8 L156.5,78.6 M157.2,71.0 L159.5,63.8 M157.2,71.0 L163.3,75.6 M163.3,68.8 L164.7,62.2 M163.3,68.8 L169.1,72.2"/>
+          <Path Stroke="{DynamicResource Fur}" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M114,48 Q134,38 146,12 M122,60 Q146,54 163,38 M124,74 Q148,76 165,68"/>
+        </Canvas>
+        <Path Tag="Cat" Fill="{DynamicResource EarFur}" Data="M123,58 C129,38 131,18 126,5 Q123,0 118,4 C106,11 94,21 86,34 Z"/>
+        <Path Tag="Cat" Fill="{DynamicResource Inner}" Data="M116,42 C120,32 121,22 120,14 C112,19 104,26 99,34 Z"/>
+      </Canvas>
+      <Ellipse Tag="Cat" Canvas.Left="34" Canvas.Top="28" Width="92" Height="72" Fill="{DynamicResource Fur}"/>
+      <Path Tag="Cat" Fill="{DynamicResource Fur}" Data="M37,72 Q30,82 31,88 Q38,88 46,90 Z M123,72 Q130,82 129,88 Q122,88 114,90 Z"/>
+      <Canvas Tag="Fox">
+        <Path Fill="{DynamicResource Fur}" Data="M80,28 C105,28 122,42 126,61 C128,72 135,80 143,86 C128,91 113,92 105,96 C97,102 88,105 80,105 C72,105 63,102 55,96 C47,92 32,91 17,86 C25,80 32,72 34,61 C38,42 55,28 80,28 Z"/>
+        <Path Fill="{DynamicResource Belly}" Stroke="{DynamicResource Fur}" StrokeThickness="1.8" StrokeLineJoin="Round" Data="M17,86 C28,79 42,74 54,76 C67,78 75,72 80,62 C85,72 93,78 106,76 C118,74 132,79 143,86 C128,91 113,92 105,96 C97,102 88,105 80,105 C72,105 63,102 55,96 C47,92 32,91 17,86 Z"/>
+      </Canvas>
+      <Canvas Tag="Axolotl">
+        <Path Fill="{DynamicResource Fur}" Data="M80,30 C112,30 136,44 136,66 C136,88 112,99 80,99 C48,99 24,88 24,66 C24,44 48,30 80,30 Z"/>
+        <Path Stroke="{DynamicResource Tip}" Opacity=".6" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M55,43 L55,43.1 M63,38 L63,38.1 M47,49 L47,49.1 M105,43 L105,43.1 M97,38 L97,38.1 M113,49 L113,49.1"/>
+      </Canvas>
+      <Path x:Name="Mark" Fill="{DynamicResource Accent}"/>
+      <Ellipse Tag="Cat" Canvas.Left="62" Canvas.Top="70" Width="36" Height="24" Fill="{DynamicResource Belly}"/>
+      <Ellipse x:Name="BlushL" Canvas.Left="44" Canvas.Top="74" Width="14" Height="8" Fill="#F58F86" Opacity=".55"/>
+      <Ellipse x:Name="BlushR" Canvas.Left="102" Canvas.Top="74" Width="14" Height="8" Fill="#F58F86" Opacity=".55"/>
+      <Canvas x:Name="EyesOpen">
+        <Canvas.RenderTransform><TransformGroup><ScaleTransform x:Name="Blink" CenterY="64"/><TranslateTransform x:Name="Look"/></TransformGroup></Canvas.RenderTransform>
+        <Canvas x:Name="EyeL">
+          <Ellipse Canvas.Left="54" Canvas.Top="54" Width="16" Height="19" Fill="{DynamicResource Iris}"/>
+          <Ellipse Canvas.Left="57" Canvas.Top="56" Width="10" Height="15" Fill="{DynamicResource Pupil}"/>
+          <Ellipse Canvas.Left="62" Canvas.Top="56.5" Width="5.5" Height="6" Fill="White"/>
+        </Canvas>
+        <Canvas x:Name="EyeR">
+          <Ellipse Canvas.Left="90" Canvas.Top="54" Width="16" Height="19" Fill="{DynamicResource Iris}"/>
+          <Ellipse Canvas.Left="93" Canvas.Top="56" Width="10" Height="15" Fill="{DynamicResource Pupil}"/>
+          <Ellipse Canvas.Left="98" Canvas.Top="56.5" Width="5.5" Height="6" Fill="White"/>
+        </Canvas>
+      </Canvas>
+      <Path x:Name="EyesHappy" Visibility="Hidden" Stroke="{DynamicResource Line}" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+            Data="M54,67 Q62,55 70,67 M90,67 Q98,55 106,67"/>
+      <Path x:Name="EyesSleep" Visibility="Hidden" Stroke="{DynamicResource Line}" StrokeThickness="3.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+            Data="M54,64 Q62,71 70,64 M90,64 Q98,71 106,64"/>
+      <Path Tag="Cat" Fill="#E8786F" Data="M75.5,73 Q80,71 84.5,73 Q83,78 80,79 Q77,78 75.5,73 Z"/>
+      <Canvas Tag="Fox">
+        <Path Fill="{DynamicResource Line}" Data="M73.5,81 Q80,77.5 86.5,81 Q85,88 80,89 Q75,88 73.5,81 Z"/>
+        <Path Stroke="{DynamicResource Line}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M80,89 Q80,95 73.5,94.5 M80,89 Q80,95 86.5,94.5"/>
+      </Canvas>
+      <Path Tag="Axolotl" Stroke="{DynamicResource Line}" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M65,78 Q80,90 95,78"/>
+      <Path Tag="Cat" Stroke="{DynamicResource Line}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+            Data="M80,79 Q80,85 73,84.5 M80,79 Q80,85 87,84.5"/>
+      <Path Tag="Cat" Stroke="{DynamicResource Line}" Opacity=".45" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+            Data="M44,86 L28,84 M46,91 L31,95 M116,86 L132,84 M114,91 L129,95"/>
+      <Canvas x:Name="Topper">
+        <Path x:Name="TopperShape" Fill="{DynamicResource Accent}" Stroke="{DynamicResource Stripe}" StrokeThickness="1.2" StrokeLineJoin="Round"/>
+        <Ellipse x:Name="FlowerHeart" Canvas.Left="75.5" Canvas.Top="4.5" Width="9" Height="9" Fill="#FFD95C" Stroke="#E8A93C" StrokeThickness="1" Visibility="Collapsed"/>
+        <Canvas.RenderTransform><TranslateTransform x:Name="TopperBob"/></Canvas.RenderTransform>
+      </Canvas>
+      <Canvas x:Name="Hat" Visibility="Collapsed">
+        <Canvas.RenderTransform><RotateTransform Angle="-6" CenterX="80" CenterY="32"/></Canvas.RenderTransform>
+        <Path Fill="#D63B3B" Data="M58,32 C62,12 76,1 92,3 C102,4 108,10 110,18 C104,14 99,15 100,32 Z"/>
+        <Border Canvas.Left="53" Canvas.Top="26" Width="54" Height="12" CornerRadius="6" Background="#FFFDF8"/>
+        <Ellipse Canvas.Left="104" Canvas.Top="13" Width="13" Height="13" Fill="#FFFDF8" Stroke="#E6DDD0" StrokeThickness=".8"/>
+      </Canvas>
+    </Canvas>
+    <Canvas x:Name="Fx" IsHitTestVisible="False"/>
+  </Canvas>
+</Grid>
