@@ -1,9 +1,10 @@
 #Requires -PSEdition Desktop
 # Removes Biscuit, its settings and its shortcuts.
 param(
-    [string]$InstallDir  = (Join-Path $env:LOCALAPPDATA 'Biscuit'),
-    [string]$ShortcutDir = [Environment]::GetFolderPath('Desktop'),
-    [string]$StartupDir  = [Environment]::GetFolderPath('Startup'),
+    [string]$InstallDir   = (Join-Path $env:LOCALAPPDATA 'Biscuit'),
+    [string]$StartMenuDir = [Environment]::GetFolderPath('Programs'),
+    [string]$DesktopDir   = [Environment]::GetFolderPath('Desktop'),
+    [string]$StartupDir   = [Environment]::GetFolderPath('Startup'),
     [switch]$Unattended
 )
 $ErrorActionPreference = 'Stop'
@@ -22,7 +23,7 @@ if ([Threading.Mutex]::TryOpenExisting('BiscuitDesktopCat', [ref]$open)) {
 }
 
 $targets = @('Biscuit.ps1', 'Biscuit.cs', 'cat.xaml', 'Biscuit.ico', 'Biscuit.lnk', 'settings.txt' | ForEach-Object { Join-Path $InstallDir $_ })
-$targets += (Join-Path $ShortcutDir 'Biscuit.lnk'), (Join-Path $StartupDir 'Biscuit.lnk')
+$targets += $StartMenuDir, $DesktopDir, $StartupDir | ForEach-Object { Join-Path $_ 'Biscuit.lnk' }
 foreach ($t in $targets) { if (Test-Path -LiteralPath $t) { Remove-Item -LiteralPath $t } }
 # Only remove the folder if nothing else was put in it.
 if ((Test-Path -LiteralPath $InstallDir) -and -not (Get-ChildItem -LiteralPath $InstallDir -Force)) { Remove-Item -LiteralPath $InstallDir }

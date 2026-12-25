@@ -15,10 +15,11 @@ You need Windows 10 or 11. You don't need admin rights or any other software. (S
 3. Right-click the ZIP and choose **Extract All**.
 4. Open the extracted folder until you see `Install.ps1`. Right-click it and choose **Run with PowerShell**.
 5. If setup asks to allow scripts for your account, read the message and type `y` if you're happy with it.
+6. Setup then asks if you want a desktop icon. Type `y` or `n`.
 
-Biscuit appears in the bottom-right corner. After that, open it from the **Biscuit** icon on your desktop. You can delete the ZIP and the extracted folder.
+Biscuit appears in the bottom-right corner. You can delete the ZIP and the extracted folder.
 
-**On a work computer?** Biscuit runs as a PowerShell script, which some companies restrict. If setup says scripts are blocked, check with IT rather than working around it.
+**To open it another time**, click **Start**, type `Biscuit` and press Enter. If you added the desktop icon, you can double-click that instead. To have it open by itself, right-click your pet and turn on **Start with Windows**.
 
 ## Play with it
 
@@ -50,7 +51,8 @@ In the menu:
 
 ## Update or remove it
 
-- **Update:** download the new ZIP and follow the setup steps again. Your choices are kept.
+- **Update:** download the new ZIP and follow the setup steps again. Your pet's settings are kept.
+- **Add or remove the desktop icon:** run setup again and answer differently, or just delete the icon. Biscuit stays in the Start menu.
 - **Remove:** right-click your pet and choose **Goodbye**, then run `Uninstall.ps1` the same way you ran `Install.ps1`. If setup changed your script setting and you want to undo it, run `Set-ExecutionPolicy -Scope CurrentUser Undefined` in PowerShell.
 
 ## What it does on your computer

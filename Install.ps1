@@ -1,9 +1,12 @@
 #Requires -PSEdition Desktop
-# Copies Biscuit to your user folder, adds a desktop shortcut and starts it. No admin rights needed.
+# Copies Biscuit to your user folder, adds it to the Start menu (and the desktop, if you want) and starts it.
+# No admin rights needed.
 param(
-    [string]$InstallDir  = (Join-Path $env:LOCALAPPDATA 'Biscuit'),
-    [string]$ShortcutDir = [Environment]::GetFolderPath('Desktop'),
-    [switch]$Unattended  # no questions, and do not start the pet afterwards
+    [string]$InstallDir   = (Join-Path $env:LOCALAPPDATA 'Biscuit'),
+    [string]$StartMenuDir = [Environment]::GetFolderPath('Programs'),
+    [string]$DesktopDir   = [Environment]::GetFolderPath('Desktop'),
+    [switch]$NoDesktopIcon,
+    [switch]$Unattended   # no questions, and do not start the pet afterwards
 )
 $ErrorActionPreference = 'Stop'
 
@@ -24,7 +27,7 @@ foreach ($f in $files) {
 }
 
 if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
-    Finish 'This computer restricts PowerShell, so Biscuit cannot run here. If it is a work computer, ask your IT team.' 1
+    Finish 'This computer restricts PowerShell, so Biscuit cannot run here.' 1
 }
 
 # The setting that will apply when the shortcut is used (this window's own setting does not count).
@@ -35,7 +38,7 @@ foreach ($scope in 'MachinePolicy', 'UserPolicy', 'CurrentUser', 'LocalMachine')
 }
 if ($policy -in 'Restricted', 'AllSigned') {
     if ($p -ne 'Undefined' -and $scope -in 'MachinePolicy', 'UserPolicy') {
-        Finish 'Your organization has turned off PowerShell scripts on this computer. Please ask your IT team.' 1
+        Finish 'PowerShell scripts are turned off for this whole computer, so Biscuit cannot run here.' 1
     }
     if ($Unattended) { Finish "PowerShell scripts are turned off for this account ($policy)." 1 }
     Write-Host "Windows is set not to run PowerShell scripts, and Biscuit is one."
@@ -47,14 +50,25 @@ if ($policy -in 'Restricted', 'AllSigned') {
     if ("$(Get-ExecutionPolicy -Scope CurrentUser)" -ne 'RemoteSigned') { Finish 'Windows did not allow that change, so Biscuit was not installed.' 1 }
 }
 
+$desktopIcon = -not $NoDesktopIcon
+if ($desktopIcon -and -not $Unattended) {
+    Write-Host 'Biscuit will be in your Start menu. It can have a desktop icon too.'
+    do { $answer = Read-Host 'Add a desktop icon? (y/n)' } until ($answer -match '^\s*[yn]')
+    $desktopIcon = $answer -match '^\s*y'
+}
+
 [void](New-Item -ItemType Directory -Force -Path $InstallDir)
 if ((Resolve-Path -LiteralPath $InstallDir).Path.TrimEnd('\') -ne $PSScriptRoot.TrimEnd('\')) {
     foreach ($f in $files) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $InstallDir -Force }
 }
 
-# One shortcut on the desktop, and one beside the pet that its "Start with Windows" option copies.
+# The shortcut beside the pet is the one its "Start with Windows" option copies.
+$desktopLink = Join-Path $DesktopDir 'Biscuit.lnk'
+$folders = @($InstallDir, $StartMenuDir)
+if ($desktopIcon) { $folders += $DesktopDir }
+elseif (Test-Path -LiteralPath $desktopLink) { Remove-Item -LiteralPath $desktopLink }  # from an earlier setup
 $shell = New-Object -ComObject WScript.Shell
-foreach ($folder in $InstallDir, $ShortcutDir) {
+foreach ($folder in $folders) {
     $link = $shell.CreateShortcut((Join-Path $folder 'Biscuit.lnk'))
     $link.TargetPath = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
     $link.Arguments = "-NoProfile -WindowStyle Hidden -File `"$(Join-Path $InstallDir 'Biscuit.ps1')`""
@@ -68,7 +82,7 @@ foreach ($folder in $InstallDir, $ShortcutDir) {
 $open = $null
 if ([Threading.Mutex]::TryOpenExisting('BiscuitDesktopCat', [ref]$open)) {
     $open.Dispose()
-    Finish 'Biscuit is updated. To see the changes, right-click your pet, choose Goodbye, then open Biscuit from the desktop.' 0
+    Finish 'Biscuit is updated. To see the changes, right-click your pet, choose Goodbye, then open Biscuit from the Start menu.' 0
 }
-if (-not $Unattended) { Start-Process (Join-Path $ShortcutDir 'Biscuit.lnk') }
-Finish 'Biscuit is installed. Look in the bottom-right corner of your screen!' 0
+if (-not $Unattended) { Start-Process (Join-Path $InstallDir 'Biscuit.lnk') }
+Finish "Biscuit is installed. Look in the bottom-right corner of your screen!`nTo open it another time, click Start and type Biscuit." 0
