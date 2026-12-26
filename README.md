@@ -60,11 +60,11 @@ Biscuit doesn't use the internet or collect anything. It checks where your mouse
 
 ## How it runs
 
-Biscuit isn't a ready-made app. Each time you open it, Windows PowerShell, which is already part of Windows, builds it from the code on this page and runs it in a hidden window. So it shows up as Windows PowerShell in Task Manager. If your computer blocks it, please don't try to get around that.
+Biscuit isn't a ready-made app. Each time you open it, Windows PowerShell, which is already part of Windows, builds it from the code on this page and runs it. That's the small minimized window called **Biscuit** in your taskbar. You can leave it there; closing it closes your pet. In Task Manager it may show up as Windows PowerShell. If your computer blocks it, please don't try to get around that.
 
 You can read everything it does: `Biscuit.cs` is the pet, `cat.xaml` is the drawing, `Biscuit.ps1` starts it, and `Install.ps1` and `Uninstall.ps1` add and remove it.
 
-This is version 1.0. To see which one you have, right-click your pet and look at the bottom of the menu.
+This is version 1.1. To see which one you have, right-click your pet and look at the bottom of the menu.
 
 ## Change what it says
 

@@ -2,9 +2,10 @@
 # Copies Biscuit to your user folder, adds it to the Start menu (and the desktop, if you want) and starts it.
 # No admin rights needed.
 param(
-    [string]$InstallDir,      # these three are filled in below if left out
+    [string]$InstallDir,      # these four are filled in below if left out
     [string]$StartMenuDir,
     [string]$DesktopDir,
+    [string]$StartupDir,
     [switch]$NoDesktopIcon,
     [switch]$Unattended       # no questions, and do not start the pet afterwards
 )
@@ -27,6 +28,7 @@ if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
 if (-not $InstallDir)   { $InstallDir   = Join-Path $env:LOCALAPPDATA 'Biscuit' }
 if (-not $StartMenuDir) { $StartMenuDir = [Environment]::GetFolderPath('Programs') }
 if (-not $DesktopDir)   { $DesktopDir   = [Environment]::GetFolderPath('Desktop') }
+if (-not $StartupDir)   { $StartupDir   = [Environment]::GetFolderPath('Startup') }
 
 $files = 'Biscuit.ps1', 'Biscuit.cs', 'cat.xaml', 'Biscuit.ico', 'Uninstall.ps1'
 foreach ($f in $files) {
@@ -88,12 +90,15 @@ $desktopLink = Join-Path $DesktopDir 'Biscuit.lnk'
 $folders = @($InstallDir, $StartMenuDir)
 if ($desktopIcon) { $folders += $DesktopDir }
 elseif ((Test-Path -LiteralPath $desktopLink) -and (Test-Free $desktopLink)) { Remove-Item -LiteralPath $desktopLink }  # from an earlier setup
+# If "Start with Windows" is on, bring that shortcut up to date too.
+$startupLink = if ($StartupDir) { Join-Path $StartupDir 'Biscuit.lnk' }
+if ($startupLink -and (Test-Path -LiteralPath $startupLink) -and (Test-Free $startupLink)) { $folders += $StartupDir }
 foreach ($folder in $folders) {
     $path = Join-Path $folder 'Biscuit.lnk'
     if (-not (Test-Free $path)) { $notes += "You already have a different shortcut called Biscuit, so setup left it alone:`n  $path"; continue }
     $link = $shell.CreateShortcut($path)
     $link.TargetPath = $powershell
-    $link.Arguments = "-NoProfile -WindowStyle Hidden -File `"$(Join-Path $InstallDir 'Biscuit.ps1')`""
+    $link.Arguments = "-NoProfile -WindowStyle Minimized -File `"$(Join-Path $InstallDir 'Biscuit.ps1')`""
     $link.WorkingDirectory = $InstallDir
     $link.IconLocation = Join-Path $InstallDir 'Biscuit.ico'
     $link.WindowStyle = 7

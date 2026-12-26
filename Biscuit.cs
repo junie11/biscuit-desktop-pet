@@ -20,7 +20,7 @@ using System.Windows.Threading;
 
 public class Pet : Window
 {
-    const string Version = "1.0"; // setup and the menu show this
+    const string Version = "1.1"; // setup and the menu show this
 
     static readonly string[] Cheers = {
         "You're doing great.", "One page at a time.", "I like reading with you.",
@@ -76,7 +76,9 @@ public class Pet : Window
         Find<UIElement>("Collar").RenderTransform = Find<UIElement>("Head").RenderTransform; // the collar moves with the head
         earL = Find<RotateTransform>("EarL"); earR = Find<RotateTransform>("EarR");
         breath = Find<ScaleTransform>("Breath");
-        bob = Find<TranslateTransform>("HeadBob"); look = Find<TranslateTransform>("Look"); topperBob = Find<TranslateTransform>("TopperBob");
+        bob = Find<TranslateTransform>("HeadBob"); look = Find<TranslateTransform>("Look");
+        Find<UIElement>("PupilL").RenderTransform = Find<UIElement>("PupilR").RenderTransform = look; // a glance: the eye moves a little, and the pupil as much again inside it
+        topperBob = Find<TranslateTransform>("TopperBob");
         eyesOpen = Find<UIElement>("EyesOpen"); eyesHappy = Find<UIElement>("EyesHappy");
         eyesSleep = Find<UIElement>("EyesSleep"); hat = Find<UIElement>("Hat");
 
@@ -140,9 +142,9 @@ public class Pet : Window
             return;
         }
         bool move = SystemParameters.ClientAreaAnimation;
-        if (now > nextBlink && act == null && lying <= 0) { nextBlink = In(2.5, 7); if (move) StartBlink(); }
+        if (now > nextBlink && act == null && lying <= 0 && !happy && glow <= 0) { nextBlink = In(2.5, 7); if (move) StartBlink(); }
         if (now > nextSwish) { nextSwish = creature == "Cat" ? In(50, 110) : In(6, 16); if (move && creature == "Cat") LazyFlick(); else if (move && Fox) Keys(tail, RotateTransform.AngleProperty, .45, 0, 10, -8, 7, 0); } // the axolotl's tail drifts instead
-        if (now > nextEar) { nextEar = In(12, 35); if (move && Nimble) Keys(rng.Next(2) == 0 ? earL : earR, RotateTransform.AngleProperty, .09, 0, 9, -3, 7, 0); }
+        if (now > nextEar && glow <= 0) { nextEar = In(12, 35); if (move && Nimble) Keys(rng.Next(2) == 0 ? earL : earR, RotateTransform.AngleProperty, .09, 0, 9, -3, 7, 0); }
         if (now > nextWords) { nextWords = In(600, 1200); if (!quiet) SayNice(); }
         // A paw lick every few minutes and, more rarely, a twirl; never one right after the other.
         if (now > nextTwirl && act == null) { nextTwirl = In(600, 900); if (nextAct < In(60, 60)) nextAct = In(60, 120); if (move && !happy && !pressed) StartAct("twirl"); }
@@ -154,7 +156,7 @@ public class Pet : Window
 
     void Nap()
     {
-        StopAct(); asleep = true; happy = false; waiting = null; napEnd = In(150, 300); nextZ = In(1, 1); HideBubble();
+        StopAct(); CalmFace(); asleep = true; waiting = null; napEnd = In(150, 300); nextZ = In(1, 1); HideBubble();
         if (Nimble) LieDown(); else Glide(tilt, RotateTransform.AngleProperty, 7, .9);
         ShowEyes();
     }
@@ -218,9 +220,10 @@ public class Pet : Window
     void ShowEyes()
     {
         bool shut = asleep && (!Nimble || lying >= NodTime) || act == "lick";
-        eyesOpen.Visibility = !shut && !happy ? Visibility.Visible : Visibility.Hidden;
-        eyesHappy.Visibility = happy ? Visibility.Visible : Visibility.Hidden;
-        eyesSleep.Visibility = shut && !happy ? Visibility.Visible : Visibility.Hidden;
+        bool glad = glow >= 1 || happy && !SystemParameters.ClientAreaAnimation; // until then the eyelids are still on their way
+        eyesOpen.Visibility = !shut && !glad ? Visibility.Visible : Visibility.Hidden;
+        eyesHappy.Visibility = glad ? Visibility.Visible : Visibility.Hidden;
+        eyesSleep.Visibility = shut && !glad ? Visibility.Visible : Visibility.Hidden;
     }
 
     // ---------- moves for the cat and fox: "meow", "twirl" and, for the cat only, "lick", each a pose worked out from the time since it began ----------
@@ -230,7 +233,7 @@ public class Pet : Window
         if (!Nimble || act != null || Fox && name == "lick") return; // licking a paw is a cat thing
         if (asleep) Wake();
         if (lying > 0) { waiting = name; return; } // sit up first
-        act = name; actStart = DateTime.Now; ShowEyes(); HideBubble();
+        CalmFace(); act = name; actStart = DateTime.Now; ShowEyes(); HideBubble();
         tilt.BeginAnimation(RotateTransform.AngleProperty, null); // a finished animation would hold the head still
         if (name == "meow") foreach (var a in new[] { earL, earR, tail }) a.BeginAnimation(RotateTransform.AngleProperty, null);
         if (nextSwish < In(3, 3)) nextSwish = creature == "Cat" ? In(25, 50) : In(3, 6); if (nextEar < In(3, 3)) nextEar = In(3, 6);
@@ -269,14 +272,15 @@ public class Pet : Window
     static double Ease(double v) { v = Clamp(v); return v * v * v * (v * (6 * v - 15) + 10); }
     static string N(string f, params object[] v) { return string.Format(CultureInfo.InvariantCulture, f, v); }
     static readonly Geometry HeadShape = Geometry.Parse("M34.4,68.74 A46,36 0 1 1 125.6,68.74 Q127.6,75.5 131.2,80.2 Q127.4,81.6 123.4,81 Q124.2,84 123,87.4 Q119.6,88.2 116.8,87.4 Q116.6,90.2 114.8,92.8 Q109.6,95.4 101,98.7 A46,39 0 0 1 59,98.7 Q50.4,95.4 45.2,92.8 Q43.4,90.2 43.2,87.4 Q40.4,88.2 37,87.4 Q35.8,84 36.6,81 Q32.6,81.6 28.8,80.2 Q32.4,75.5 34.4,68.74 Z"); // the same outline as CatHead
-    static readonly string[] FaceParts = { "Mark", "Muzzle", "Dots", "CatNose", "CatMouth", "Meow", "EyeL", "EyeR", "HappyL", "HappyR", "WhiskL", "WhiskR", "FoxMask", "FoxSnout" };
-    static readonly double[] FaceX = { 80, 80, 80, 80, 80, 80, 62, 98, 62, 98, 50, 110, 80, 80 };
+    static readonly Geometry MochiPaw = Geometry.Parse("M-4.06,0 L4.06,0 C6.63,0 7.8,-1.71 7.8,-4.39 C7.8,-9.27 4.84,-12.2 0,-12.2 C-4.84,-12.2 -7.8,-9.27 -7.8,-4.39 C-7.8,-1.71 -6.63,0 -4.06,0 Z"); // a small paw to walk on: a soft dome with a flat base
+    static readonly string[] FaceParts = { "Mark", "Muzzle", "Dots", "CatNose", "CatMouth", "Meow", "EyeL", "EyeR", "HappyL", "HappyR", "WhiskL", "WhiskR", "FoxMask", "FoxSnout", "Tabby", "CircletCharm", "PinkMark" };
+    static readonly double[] FaceX = { 80, 80, 80, 80, 80, 80, 62, 98, 62, 98, 50, 110, 80, 80, 80, 80, 80 };
     // The tail's centre line from root to tip: where it lies when sitting, and (behind the hips, to the side, height) when standing.
-    static readonly double[,] TailSit = { { 98, 147 }, { 124, 145 }, { 143, 130 }, { 142, 108 }, { 153, 76 } };
+    static readonly double[,] TailSit = { { 98, 147 }, { 122, 147.5 }, { 141.5, 134 }, { 146, 108.5 }, { 151, 74 } };
     static readonly double[,] TailUp = { { -26, 0, 112 }, { -42, 16, 104 }, { -50, 30, 84 }, { -44, 34, 64 }, { -52, 46, 40 } };
     static readonly double[,] FoxSit = { { 100, 148 }, { 127, 147 }, { 145, 131 }, { 147, 104 }, { 146, 71 } };
     static readonly Geometry FoxHead = Geometry.Parse("M80,28 C107,28 125,41 127.5,61 C128.3,68 131.5,75 137,80.6 Q136.4,85 130.8,86.6 Q133.2,89 132.8,92 Q127.6,93.4 122.6,92.8 Q124,95 123.2,97.4 Q118.4,98.2 113.6,97.2 C110.5,98.8 107.3,100.1 104,101 C96,103.5 88,104.5 80,104.5 C72,104.5 64,103.5 56,101 C52.7,100.1 49.5,98.8 46.4,97.2 Q41.6,98.2 36.8,97.4 Q36,95 37.4,92.8 Q32.4,93.4 27.2,92 Q26.8,89 29.2,86.6 Q23.6,85 23,80.6 C28.5,75 31.7,68 32.5,61 C35,41 53,28 80,28 Z");
-    double SitFat { get { return Fox ? 21.5 : 19; } }
+    double SitFat { get { return Fox ? 21.5 : 18.5; } }
     bool twirling;
     // The sitting cat's lazy tail flick: one slow wave that starts at the base and ripples up to the tip. The tail has no joints;
     // it bends as a single smooth curve, hardly at all near the base and more and more toward the tip.
@@ -336,7 +340,7 @@ public class Pet : Window
     }
     void DrawTail(Point[] p, double fat, double edge)
     {
-        var tail = Find<Path>(Fox ? "FoxTail" : "CatTail"); tail.Data = Plume(p, fat); tail.StrokeThickness = edge;
+        var tail = Find<Path>(Fox ? "FoxTail" : "CatTail"); tail.Data = Fox ? Plume(p, fat) : FurPlume(p, fat); tail.StrokeThickness = edge;
         if (!Fox) return;
         // The pale tip is the same shape again, showing only beyond a zigzag across the tail.
         var zig = new StreamGeometry();
@@ -409,7 +413,7 @@ public class Pet : Window
     // shut runs from 0 (open) to 1 (closed); happily picks the ^ line of happy eyes instead of the sleepy one.
     void Lids(double shut, bool happily)
     {
-        if (act != null || asleep) { look.X *= .82; look.Y *= .82; } // closed eyes sit in the middle, so drift back there
+        if (act != null || asleep || glow > 0) { look.X *= .82; look.Y *= .82; } // closed eyes sit in the middle, so drift back there
         LidOf("L", 62, shut, happily); LidOf("R", 98, shut, happily);
     }
     void LidOf(string eye, double mid, double shut, bool happily)
@@ -444,8 +448,8 @@ public class Pet : Window
     void StartBlink() { if (blinking) return; blinking = true; blinkStart = DateTime.Now; CompositionTarget.Rendering += BlinkFrame; }
     void BlinkFrame(object s, EventArgs e)
     {
-        double t = (DateTime.Now - blinkStart).TotalSeconds; bool over = t < 0 || t > .28 || act != null || asleep || happy;
-        if (over) { blinking = false; CompositionTarget.Rendering -= BlinkFrame; if (act == null && !asleep) Lids(0, false); }
+        double t = (DateTime.Now - blinkStart).TotalSeconds; bool over = t < 0 || t > .28 || act != null || asleep || happy || glow > 0;
+        if (over) { blinking = false; CompositionTarget.Rendering -= BlinkFrame; if (act == null && !asleep && glow <= 0) Lids(0, false); }
         else Lids(BlinkShut(t), false);
     }
     static double BlinkShut(double t) { return Smooth(t / .09) * Smooth((.28 - t) / .14); }
@@ -483,7 +487,7 @@ public class Pet : Window
         float k = (float)(.75 * Clamp(-near / 16));
         Find<Path>("Shin" + name).Stroke = new SolidColorBrush(fur * (1 - k) + dark * k);
         Find<Path>("Shin" + name).Data = Geometry.Parse(N("M{0:0.00},{1:0.00} L{2:0.00},{3:0.00}", top, 126 + y, foot, ground));
-        Find<Path>("Foot" + name).Data = Geometry.Parse(N("M{0:0.00},{2:0.00} L{1:0.00},{2:0.00}", foot - 2.2, foot + 2.2, ground + 1.2));
+        var paw = MochiPaw.Clone(); paw.Transform = new TranslateTransform(foot, ground + 6.6); Find<Path>("Foot" + name).Data = paw;
         Panel.SetZIndex(Find<UIElement>("Leg" + name), (int)near + 40);
     }
     void EndTwirl()
@@ -512,6 +516,54 @@ public class Pet : Window
         double w = fat * (t < .62 ? .42 + .58 * Math.Sin(t / .62 * Math.PI / 2) : Math.Pow(Math.Cos((t - .62) / .38 * Math.PI / 2), .8));
         Point at = Along(p, t); Vector v = Along(p, t + .01) - Along(p, t - .01); double l = v.Length < 1e-6 ? 1 : v.Length;
         return new Point(at.X - v.Y / l * w * k, at.Y + v.X / l * w * k);
+    }
+    // The cat's tail: layers of fur like its cheeks. Each tuft swells gently, ends in a soft corner and steps in to where the next one starts.
+    // Per tuft: where its side bows out, its corner, and the step in (each as place along the tail, 0 to 1, and how far out). The last one is the tip.
+    static readonly double[,] OuterFur = { { .15, 1.12, .28, 1.12, .29, .97 }, { .4, 1.14, .5, 1.14, .515, .97 }, { .62, 1.18, .7, 1.2, .715, 1 }, { .8, 1.35, .86, 1.5, .873, 1.15 }, { .96, 1.5, 1, 0, 0, 0 } };
+    static readonly double[,] InnerFur = { { .25, 1, .42, 1, 0, 0 }, { .52, 1.15, .61, 1.16, .625, .98 }, { .73, 1.25, .81, 1.38, .823, 1.08 }, { .94, 1.55, 1, 0, 0, 0 } };
+    static Geometry FurPlume(Point[] p, double fat)
+    {
+        // Let the tail bend in one soft curve, without a kink at any joint.
+        var spine = new Point[25]; for (int i = 0; i < 25; i++) spine[i] = Along(p, i / 24.0);
+        for (int pass = 0; pass < 14; pass++) { var soft = (Point[])spine.Clone(); for (int i = 1; i < 24; i++) soft[i] = Halfway(spine[i], Halfway(spine[i - 1], spine[i + 1])); spine = soft; }
+        var rim = Fur(spine, fat, OuterFur, 1); var inner = Fur(spine, fat, InnerFur, -1); inner.Reverse(); Curve(rim, Along(spine, 1), inner[0], 6); rim.AddRange(inner);
+        // In a tight bend the outline crosses itself; leave out the little loop that makes.
+        for (int i = 0; i < rim.Count - 3; i++)
+            for (int j = Math.Min(rim.Count - 2, i + 45); j > i + 1; j--)
+            {
+                Point? x = Crossing(rim[i], rim[i + 1], rim[j], rim[j + 1]);
+                if (x == null) continue;
+                rim.RemoveRange(i + 1, j - i); rim.Insert(i + 1, x.Value); break;
+            }
+        var g = new StreamGeometry { FillRule = FillRule.Nonzero };
+        using (var c = g.Open()) { c.BeginFigure(rim[0], true, true); c.PolyLineTo(rim, true, true); }
+        g.Freeze(); return g;
+    }
+    static List<Point> Fur(Point[] spine, double fat, double[,] tufts, int side)
+    {
+        const double round = 1.3; var rim = new List<Point> { Edge(spine, fat, 0, side) };
+        for (int i = 0; i < tufts.GetLength(0); i++)
+        {
+            Point bow = Edge(spine, fat, tufts[i, 0], side * tufts[i, 1]), corner = Edge(spine, fat, Math.Min(.999, tufts[i, 2]), side * tufts[i, 3]);
+            if (tufts[i, 4] == 0) { Curve(rim, bow, i == tufts.GetLength(0) - 1 ? corner + (bow - corner) * (1.8 / (bow - corner).Length) : corner, 14); continue; } // no step: the root, or the softly rounded tip
+            Point step = Edge(spine, fat, tufts[i, 4], side * tufts[i, 5]);
+            Curve(rim, bow, corner + (bow - corner) * Math.Min(.4, round / (bow - corner).Length), 14);
+            Curve(rim, corner, corner + (step - corner) * Math.Min(.4, round / (step - corner).Length), 5); rim.Add(step);
+        }
+        return rim;
+    }
+    // Continues the outline to "to", bending toward "by".
+    static void Curve(List<Point> rim, Point by, Point to, int parts)
+    {
+        Point from = rim[rim.Count - 1];
+        for (int i = 1; i <= parts; i++) { double u = i / (double)parts; rim.Add(from + (by - from) * (2 * u * (1 - u)) + (to - from) * (u * u)); }
+    }
+    static Point Halfway(Point a, Point b) { return new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2); }
+    static Point? Crossing(Point a, Point b, Point c, Point d)
+    {
+        Vector r = b - a, s = d - c, q = c - a; double z = Vector.CrossProduct(r, s); if (Math.Abs(z) < 1e-9) return null;
+        double u = Vector.CrossProduct(q, s) / z, v = Vector.CrossProduct(q, r) / z;
+        return u > 0 && u < 1 && v > 0 && v < 1 ? a + r * u : (Point?)null;
     }
     static Geometry Plume(Point[] p, double fat)
     {
@@ -598,12 +650,43 @@ public class Pet : Window
     void PetMe()
     {
         if (asleep) Wake();
-        StopAct(); happy = true; happyEnd = In(2.2, 2.2); ShowEyes();
-        if (SystemParameters.ClientAreaAnimation) Keys(tilt, RotateTransform.AngleProperty, .16, 0, -5, 4, -3, 0);
-        for (int i = 0; i < 4; i++) FloatHeart(i * .13);
+        double rising = lying > 0 ? 1.1 : 0; // a pet that was napping sits up first
+        StopAct(); happy = true; happyEnd = In(2.6 + rising, 2.6 + rising); swayEnd = In(2 + rising, 2 + rising); ShowEyes();
+        if (SystemParameters.ClientAreaAnimation) Nuzzle();
+        for (int i = 0; i < 3; i++) FloatHeart(rising + .3 + i * .45);
         if (Befriend(true)) return;
         // Mostly just purrs: a comment on about one pet in eight, and never two within a minute.
         if (DateTime.Now > nextPatWords && rng.Next(8) == 0) { nextPatWords = In(60, 60); Say(rng.Next(2) == 0 ? SweetWords() : Pats[rng.Next(Pats.Length)], 3); }
+    }
+    // Being petted: the head leans toward your hand and sways slowly while the eyes glide shut, the smile widens and the ears relax.
+    // "glow" is how happy the face is and "sway" how much the head moves (both 0 to 1). They swell and fade, so petting again just carries on.
+    double glow, sway, swayTime, side; bool nuzzling; DateTime swayEnd, nuzzleLast;
+    void Nuzzle()
+    {
+        if (sway <= 0) { swayTime = 0; side = Mouse.GetPosition(cat).X < 80 ? -1 : 1; }
+        if (nuzzling) return;
+        nuzzling = true; nuzzleLast = DateTime.Now; CompositionTarget.Rendering += NuzzleFrame; // drawn in step with the screen, so it stays smooth
+    }
+    void NuzzleFrame(object s, EventArgs e)
+    {
+        double dt = Math.Max(0, Math.Min(.1, (DateTime.Now - nuzzleLast).TotalSeconds)); nuzzleLast = DateTime.Now;
+        if (!IsVisible) { CalmFace(); sway = 0; } // hidden from the menu
+        NuzzleStep(dt, happy && DateTime.Now < swayEnd);
+        if (!happy && glow <= 0 && sway <= 0) { nuzzling = false; CompositionTarget.Rendering -= NuzzleFrame; }
+    }
+    void CalmFace() // back to the usual face at once, because something else is about to happen
+    {
+        happy = false; if (glow <= 0) return;
+        glow = 0; earL.Angle = earR.Angle = 0; PurrFace(0, 0);
+    }
+    void NuzzleStep(double dt, bool swaying)
+    {
+        bool still = act == null && !asleep && lying <= 0; // sitting, with nothing else going on
+        sway = Clamp(sway + (swaying && still ? dt / .7 : -dt / .9)); if (sway > 0) swayTime += dt;
+        Find<RotateTransform>("HeadSway").Angle = side * Ease(sway) * (1.2 + 2.8 * Math.Sin(swayTime * 2 * Math.PI / 1.9));
+        if (!still || !happy && glow <= 0) return;
+        glow = Clamp(glow + (happy ? dt / .5 : -dt / .6)); PurrFace(glow, 0);
+        double ease = Nimble ? 5 * Ease(glow) : 0; earL.Angle = -ease; earR.Angle = ease;
     }
     int Level { get { int n = 0; while (n + 1 < LevelAt.Length && friendship >= LevelAt[n + 1]) n++; return n; } }
     string SweetWords()
@@ -748,13 +831,13 @@ public class Pet : Window
     }
     void FollowCursor()
     {
-        if (!IsVisible || asleep || happy || act != null) return;
+        if (!IsVisible || asleep || happy || glow > 0 || act != null) return;
         POINT c; if (!GetCursorPos(out c)) return;
         Point face = cat.PointToScreen(new Point(80, 64));
         double dx = c.X - face.X, dy = c.Y - face.Y, d = Math.Sqrt(dx * dx + dy * dy);
         double r = Math.Min(1, d / 180);
-        double x = d < 1 ? 0 : dx / d * 3.6 * r, y = d < 1 ? 0 : dy / d * 3 * r;
-        if (Math.Abs(x - look.X) + Math.Abs(y - look.Y) < .15) return;
+        double x = d < 1 ? 0 : dx / d * 1.3 * r, y = d < 1 ? 0 : dy / d * 1.1 * r;
+        if (Math.Abs(x - look.X) + Math.Abs(y - look.Y) < .06) return;
         look.X += (x - look.X) * .5; look.Y += (y - look.Y) * .5;
     }
 
@@ -763,7 +846,7 @@ public class Pet : Window
     {
         var p = new Path { Fill = new SolidColorBrush(Color.FromRgb(240, 98, 120)),
             Data = Geometry.Parse("M8,14 C-4,6 2,-2 8,4 C14,-2 20,6 8,14 Z") };
-        Rise(p, 30 + rng.NextDouble() * 88, 34, 44, 1.3, delay);
+        Rise(p, 30 + rng.NextDouble() * 88, 34, 44, 2.3, delay, .4);
     }
     // A small, soft sparkle now and then, usually drifting up from the tail. The pale golds are a touch deeper here, so they show on a white page.
     void FloatMote()
@@ -885,7 +968,7 @@ public class Pet : Window
         if (Nimble)
         {
             m.Items.Add(Item(Fox ? "Bark" : "Meow", false, delegate { StopAct(); StartAct("meow"); Befriend(false); }));
-            if (!Fox) m.Items.Add(Item("Lick a paw", false, delegate { StopAct(); StartAct("lick"); Befriend(false); }));
+            if (!Fox) m.Items.Add(Item("Lick paw", false, delegate { StopAct(); StartAct("lick"); Befriend(false); }));
             m.Items.Add(Item("Twirl around", false, delegate { StopAct(); StartAct("twirl"); Befriend(false); }));
         }
         m.Items.Add(new Separator());
@@ -940,9 +1023,8 @@ public class Pet : Window
     {
         SitTail();
         string paw = Fox ? "Line" : "Belly";
-        foreach (string n in new[] { "FootFL", "FootFR", "FootBL", "FootBR" }) Find<Path>(n).SetResourceReference(Shape.StrokeProperty, paw);
-        foreach (string n in new[] { "NapPadL", "NapPadR", "LickPad" }) Find<Ellipse>(n).SetResourceReference(Shape.FillProperty, paw);
-        foreach (string n in new[] { "NapPadL", "NapPadR" }) { Canvas.SetTop(Find<UIElement>(n), Fox ? 141 : 142); Find<Ellipse>(n).Height = Fox ? 18 : 17; }
+        foreach (string n in new[] { "FootFL", "FootFR", "FootBL", "FootBR" }) Find<Path>(n).SetResourceReference(Shape.FillProperty, paw);
+        foreach (string n in new[] { "NapPadL", "NapPadR", "LickPad" }) Find<Path>(n).SetResourceReference(Shape.FillProperty, paw);
         Find<UIElement>("Bib").Opacity = Fox ? .72 : 1;
         Canvas.SetTop(Find<UIElement>("TongueSpot"), Fox ? 9.5 : 0); // the fox's mouth sits lower
     }
@@ -965,36 +1047,26 @@ public class Pet : Window
     void ApplySpirit()
     {
         // fur, tips, belly, line, iris, accent, inner ear, outline
-        string[] c; string mark, top;
+        string[] c;
         if (spirit == "Ember")
         {
             c = new[] { "#FFB98A", "#F0654F", "#FFF0DC", "#6B3428", "#8A3B2A", "#FFD15C", "#FFD9B8", "#E8963C" };
-            mark = "M80,33 C86,39 87,43 85,46 Q80,51 75,46 C73,42 78,40 80,33 Z";
-            top = "M80,28 C68,26 68,15 75,9 C76,13 78,13 79,10 C80,4 78,0 82,-5 C83,3 93,9 92,18 C91,25 86,28 80,28 Z";
         }
         else if (spirit == "Moss")
         {
             c = new[] { "#B5D9A4", "#5FA083", "#F6F8E2", "#35523F", "#3F6B4C", "#8FD468", "#F3C9C0", "#5E9E4C" };
-            mark = "M80,34 C87,38 87,46 80,50 C73,46 73,38 80,34 Z";
-            top = "M79,30 C79,22 79,18 80,14 C70,16 62,11 61,2 C71,0 79,5 80,13 C81,3 89,-3 100,-1 C100,9 92,15 81,15 C81,19 81,24 81,30 Z";
         }
         else if (spirit == "Blossom")
         {
             c = new[] { "#FFC6D8", "#F07FA6", "#FFF6F8", "#6E3350", "#A8436F", "#FF94BB", "#FFE3EA", "#D9608D" };
-            mark = "F1 M77.0,39.0 A3,3 0 1 1 83.0,39.0 A3,3 0 1 1 77.0,39.0 Z M80.8,41.8 A3,3 0 1 1 86.8,41.8 A3,3 0 1 1 80.8,41.8 Z M79.4,46.2 A3,3 0 1 1 85.4,46.2 A3,3 0 1 1 79.4,46.2 Z M74.6,46.2 A3,3 0 1 1 80.6,46.2 A3,3 0 1 1 74.6,46.2 Z M73.2,41.8 A3,3 0 1 1 79.2,41.8 A3,3 0 1 1 73.2,41.8 Z";
-            top = "F1 M74.4,1.6 A5.6,5.6 0 1 1 85.6,1.6 A5.6,5.6 0 1 1 74.4,1.6 Z M81.4,6.7 A5.6,5.6 0 1 1 92.6,6.7 A5.6,5.6 0 1 1 81.4,6.7 Z M78.7,15.0 A5.6,5.6 0 1 1 89.9,15.0 A5.6,5.6 0 1 1 78.7,15.0 Z M70.1,15.0 A5.6,5.6 0 1 1 81.3,15.0 A5.6,5.6 0 1 1 70.1,15.0 Z M67.4,6.7 A5.6,5.6 0 1 1 78.6,6.7 A5.6,5.6 0 1 1 67.4,6.7 Z";
         }
         else if (spirit == "Tide")
         {
             c = new[] { "#A9DDF0", "#4F8FD0", "#F0FBFF", "#2C4A6E", "#2F6296", "#6FE0E6", "#C9D3FA", "#4AA9C4" };
-            mark = "M80,33 C84,40 87,43 85,47 Q80,52 75,47 C73,43 76,40 80,33 Z";
-            top = "M80,-4 C86,6 91,11 88,18 Q80,26 72,18 C69,11 74,6 80,-4 Z";
         }
         else
         {
             c = new[] { "#CDBDF2", "#7F74CF", "#F8F2FF", "#453A73", "#5A4AA0", "#FFE08A", "#F4BFDC", "#D9AE4A" };
-            mark = "M83,34 A8.5,8.5 0 1 0 88,47 A7,7 0 0 1 83,34 Z";
-            top = "M80,-5 L83.6,4.6 L94,5.2 L86,11.6 L88.8,21.4 L80,15.8 L71.2,21.4 L74,11.6 L66,5.2 L76.4,4.6 Z";
         }
         accent = Hex(c[5]); var r = root.Resources;
         glint = Glint(Hex(c[1]), .42, new Point(80, 66)); finGlint = Glint(Hex(c[1]), .3, new Point(104, 156));
@@ -1005,13 +1077,13 @@ public class Pet : Window
         r["Fur"] = new SolidColorBrush(Hex(c[0])); r["EarFur"] = Fade(c[1], c[0]); r["TailFur"] = Fade(c[1], c[0]);
         r["Belly"] = new SolidColorBrush(Hex(c[2])); r["Line"] = new SolidColorBrush(Hex(c[3]));
         r["Iris"] = Fade(c[3], c[1]); r["Pupil"] = new SolidColorBrush(Hex(c[3]));
-        r["Tip"] = new SolidColorBrush(Hex(c[1])); r["Accent"] = new SolidColorBrush(accent); r["Inner"] = new SolidColorBrush(Hex(c[6])); r["Stripe"] = new SolidColorBrush(Hex(c[7]));
+        r["Tip"] = new SolidColorBrush(Hex(c[1])); r["Accent"] = new SolidColorBrush(accent); r["Inner"] = new SolidColorBrush(Hex(c[6])); r["Stripe"] = new SolidColorBrush(Hex(c[7])); r["Claw"] = new SolidColorBrush(Hex(c[7])) { Opacity = .7 };
         Color g = Hex(c[0]); var halo = new RadialGradientBrush();
         halo.GradientStops.Add(new GradientStop(Color.FromArgb(170, g.R, g.G, g.B), .45));
         halo.GradientStops.Add(new GradientStop(Color.FromArgb(0, g.R, g.G, g.B), 1));
         r["Halo"] = halo;
-        Find<Path>("Mark").Data = Geometry.Parse(mark); Find<Path>("TopperShape").Data = Geometry.Parse(top);
-        Find<UIElement>("FlowerHeart").Visibility = spirit == "Blossom" ? Visibility.Visible : Visibility.Collapsed;
+        // The mark on the forehead and what floats above the head.
+        foreach (var only in new[] { new[] { "Mark", "Moon" }, new[] { "PinkMark", "Blossom" }, new[] { "Tabby", "Ember" }, new[] { "Circlet", "Moss" }, new[] { "Leaf", "Moss" }, new[] { "Drop", "Tide" }, new[] { "Warm", "Ember" }, new[] { "Sky", "Moon" }, new[] { "Cherry", "Blossom" } }) Find<UIElement>(only[0]).Visibility = spirit == only[1] ? Visibility.Visible : Visibility.Collapsed;
         DressUp();
     }
     string SettingsFile { get { return System.IO.Path.Combine(dir, "settings.txt"); } }
