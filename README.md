@@ -4,7 +4,9 @@ Biscuit is a small glowing pet that sits in the corner of your screen, on top of
 
 ![Cat, fox and axolotl pets in five colors](docs/pets.png)
 
-It breathes, blinks, watches your mouse, naps, and says something kind every 10 to 20 minutes.
+It keeps you company, naps when it feels like it, and now and then has something kind to say. It never makes a sound.
+
+The rest is for you to find out. (Hint: be nice to it.)
 
 ## Set it up
 
@@ -14,7 +16,7 @@ You need Windows 10 or 11. You don't need admin rights or any other software. (S
 2. Find the ZIP in your Downloads folder. Right-click it, choose **Properties**, tick **Unblock** at the bottom, and click **OK**. If there's no Unblock box, skip this.
 3. Right-click the ZIP and choose **Extract All**.
 4. Open the extracted folder until you see `Install.ps1`. Right-click it and choose **Run with PowerShell**.
-5. If setup asks to allow scripts for your account, read the message and type `y` if you're happy with it.
+5. If setup asks to allow scripts for your account, read the message and type `y` if you're happy with it. The setting stays on until you change it back.
 6. Setup then asks if you want a desktop icon. Type `y` or `n`.
 
 Biscuit appears in the bottom-right corner. You can delete the ZIP and the extracted folder.
@@ -31,41 +33,39 @@ Biscuit appears in the bottom-right corner. You can delete the ZIP and the extra
 
 In the menu:
 
-- **Creature:** Cat, Fox or Axolotl
-- **Spirit:** Moon, Ember, Moss, Tide or Blossom
-- **Size** and **Corner**
-- **Santa hat:** on or off (December only)
+- **Creature** and **Color:** pick your pet
+- **Size** and **Corner:** fit it to your screen
 - **Quiet:** no messages
+- **Hide for 30 minutes:** handy when sharing your screen (open Biscuit again to bring your pet back sooner)
 - **Start with Windows:** opens Biscuit each time you sign in
-- **Hide for 30 minutes:** handy when sharing your screen
 - **Goodbye:** close it
+
+There are a few more things in there to try.
 
 ## If something goes wrong
 
 - **Setup says the files are marked as downloaded.** Do step 2, then extract the ZIP again.
-- **Nothing appears when you open Biscuit.** It may already be open, perhaps hidden for 30 minutes. If not, open PowerShell and run the line below, which will show any error:
-  ```powershell
-  powershell -NoProfile -File "$env:LOCALAPPDATA\Biscuit\Biscuit.ps1"
-  ```
+- **Nothing appears when you open Biscuit.** Give it a few seconds, then try once more. If it can't start, it shows a small box that says why.
 - **It covers something you need.** Drag it out of the way, or make it smaller from the menu.
 
 ## Update or remove it
 
 - **Update:** download the new ZIP and follow the setup steps again. Your pet's settings are kept.
 - **Add or remove the desktop icon:** run setup again and answer differently, or just delete the icon. Biscuit stays in the Start menu.
-- **Remove:** right-click your pet and choose **Goodbye**, then run `Uninstall.ps1` the same way you ran `Install.ps1`. If setup changed your script setting and you want to undo it, run `Set-ExecutionPolicy -Scope CurrentUser Undefined` in PowerShell.
+- **Remove:** right-click your pet and choose **Goodbye**, then click **Start**, type `Uninstall Biscuit` and press Enter. If setup changed your script setting and you want to undo it, run `Set-ExecutionPolicy -Scope CurrentUser Undefined` in PowerShell.
 
 ## What it does on your computer
 
-Biscuit doesn't use the internet or collect anything. It checks where your mouse is so its eyes can follow it. It saves only your menu choices and its position, in `%LOCALAPPDATA%\Biscuit\settings.txt`.
+Biscuit doesn't use the internet or collect anything. It checks where your mouse is so its eyes can follow it. It saves only your menu choices, its position, a simple count of how much you've played with it, and the date you last did, in `%LOCALAPPDATA%\Biscuit\settings.txt`.
+
+## How it runs
+
+Biscuit isn't a ready-made app. Each time you open it, Windows PowerShell, which is already part of Windows, builds it from the code on this page and runs it in a hidden window. So it shows up as Windows PowerShell in Task Manager. If your computer blocks it, please don't try to get around that.
+
+You can read everything it does: `Biscuit.cs` is the pet, `cat.xaml` is the drawing, `Biscuit.ps1` starts it, and `Install.ps1` and `Uninstall.ps1` add and remove it.
+
+This is version 1.0. To see which one you have, right-click your pet and look at the bottom of the menu.
 
 ## Change what it says
 
-The messages are in lists near the top of `Biscuit.cs`. Edit them in Notepad, run `Install.ps1` again, then close and reopen Biscuit.
-
-| File | What it is |
-| --- | --- |
-| `Biscuit.cs` | How the pet behaves, and its messages |
-| `cat.xaml` | The drawings of all three creatures |
-| `Biscuit.ps1` | Starts the pet |
-| `Install.ps1`, `Uninstall.ps1` | Add or remove it |
+The messages are in lists near the top of `Biscuit.cs` (spoilers!). Edit them in Notepad, run `Install.ps1` again, then close and reopen Biscuit.
