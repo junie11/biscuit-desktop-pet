@@ -20,7 +20,7 @@ using System.Windows.Threading;
 
 public class Pet : Window
 {
-    const string Version = "1.1"; // setup and the menu show this
+    const string Version = "1.2"; // setup and the menu show this
 
     static readonly string[] Cheers = {
         "You're doing great.", "One page at a time.", "I like reading with you.",
@@ -273,8 +273,8 @@ public class Pet : Window
     static string N(string f, params object[] v) { return string.Format(CultureInfo.InvariantCulture, f, v); }
     static readonly Geometry HeadShape = Geometry.Parse("M34.4,68.74 A46,36 0 1 1 125.6,68.74 Q127.6,75.5 131.2,80.2 Q127.4,81.6 123.4,81 Q124.2,84 123,87.4 Q119.6,88.2 116.8,87.4 Q116.6,90.2 114.8,92.8 Q109.6,95.4 101,98.7 A46,39 0 0 1 59,98.7 Q50.4,95.4 45.2,92.8 Q43.4,90.2 43.2,87.4 Q40.4,88.2 37,87.4 Q35.8,84 36.6,81 Q32.6,81.6 28.8,80.2 Q32.4,75.5 34.4,68.74 Z"); // the same outline as CatHead
     static readonly Geometry MochiPaw = Geometry.Parse("M-4.06,0 L4.06,0 C6.63,0 7.8,-1.71 7.8,-4.39 C7.8,-9.27 4.84,-12.2 0,-12.2 C-4.84,-12.2 -7.8,-9.27 -7.8,-4.39 C-7.8,-1.71 -6.63,0 -4.06,0 Z"); // a small paw to walk on: a soft dome with a flat base
-    static readonly string[] FaceParts = { "Mark", "Muzzle", "Dots", "CatNose", "CatMouth", "Meow", "EyeL", "EyeR", "HappyL", "HappyR", "WhiskL", "WhiskR", "FoxMask", "FoxSnout", "Tabby", "CircletCharm", "PinkMark" };
-    static readonly double[] FaceX = { 80, 80, 80, 80, 80, 80, 62, 98, 62, 98, 50, 110, 80, 80, 80, 80, 80 };
+    static readonly string[] FaceParts = { "Mark", "Muzzle", "Dots", "CatNose", "CatMouth", "Meow", "EyeL", "EyeR", "HappyL", "HappyR", "WhiskL", "WhiskR", "FoxMask", "FoxSnout", "Tabby", "CircletCharm", "PinkMark", "Jewel" };
+    static readonly double[] FaceX = { 80, 80, 80, 80, 80, 80, 62, 98, 62, 98, 50, 110, 80, 80, 80, 80, 80, 80 };
     // The tail's centre line from root to tip: where it lies when sitting, and (behind the hips, to the side, height) when standing.
     static readonly double[,] TailSit = { { 98, 147 }, { 122, 147.5 }, { 141.5, 134 }, { 146, 108.5 }, { 151, 74 } };
     static readonly double[,] TailUp = { { -26, 0, 112 }, { -42, 16, 104 }, { -50, 30, 84 }, { -44, 34, 64 }, { -52, 46, 40 } };
@@ -1083,7 +1083,7 @@ public class Pet : Window
         halo.GradientStops.Add(new GradientStop(Color.FromArgb(0, g.R, g.G, g.B), 1));
         r["Halo"] = halo;
         // The mark on the forehead and what floats above the head.
-        foreach (var only in new[] { new[] { "Mark", "Moon" }, new[] { "PinkMark", "Blossom" }, new[] { "Tabby", "Ember" }, new[] { "Circlet", "Moss" }, new[] { "Leaf", "Moss" }, new[] { "Drop", "Tide" }, new[] { "Warm", "Ember" }, new[] { "Sky", "Moon" }, new[] { "Cherry", "Blossom" } }) Find<UIElement>(only[0]).Visibility = spirit == only[1] ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var only in new[] { new[] { "Mark", "Moon" }, new[] { "PinkMark", "Blossom" }, new[] { "Tabby", "Ember" }, new[] { "Circlet", "Moss" }, new[] { "Leaf", "Moss" }, new[] { "Jewel", "Tide" }, new[] { "Pearl", "Tide" }, new[] { "Warm", "Ember" }, new[] { "Sky", "Moon" }, new[] { "Cherry", "Blossom" } }) Find<UIElement>(only[0]).Visibility = spirit == only[1] ? Visibility.Visible : Visibility.Collapsed;
         DressUp();
     }
     string SettingsFile { get { return System.IO.Path.Combine(dir, "settings.txt"); } }
