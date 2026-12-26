@@ -20,15 +20,15 @@ using System.Windows.Threading;
 
 public class Pet : Window
 {
-    const string Version = "1.2"; // setup and the menu show this
+    const string Version = "1.3"; // setup and the menu show this
 
     static readonly string[] Cheers = {
-        "You're doing great.", "One page at a time.", "I like reading with you.",
+        "You're doing great.", "One step at a time.", "I like hanging out with you.",
         "Psst. Unclench your jaw.", "Sip of water?", "Shoulders down. There you go.",
         "I believe in you, and I'm half {me}, so that's rare.", "Look out a window for a second.",
         "That last bit looked hard. You did it anyway.", "Purrrrrr.",
         "If you need a break, I'm an expert.", "You've got this.",
-        "I read that paragraph too. No idea.", "Small progress is still progress.",
+        "I read that too. No idea.", "Small progress is still progress.",
         "Big stretch! Your turn.", "Just checking on you.",
         "Blink a few times. Feels nice.", "Future you says thanks.", "Good work deserves a snack."
     };
@@ -40,7 +40,7 @@ public class Pet : Window
         "You look nice today.", "You're so good at this.", "You're a smart cookie.", "You make this look easy."
     };
     // Friendship grows as you pet and play with it, and never shrinks. Each level has its own sweet words.
-    static readonly string[] Levels = { "New friends", "Friends", "Good friends", "Best friends" };
+    static readonly string[] Levels = { "New friends", "Good friends", "Great friends", "Best friends" };
     static readonly int[] LevelAt = { 0, 10, 35, 80 };   // points needed
     const int DailyPoints = 10;                          // so it takes days, not one busy minute
     static readonly string[][] Sweet = {
@@ -49,7 +49,7 @@ public class Pet : Window
         new[] { "I love you!", "I'm lucky you're my human.", "You make my day." },
         new[] { "I love you lots!", "You're my favorite human.", "Best friends forever." }
     };
-    static readonly string[] LevelUp = { "", "We're friends now!\nI like you a lot!", "We're good friends now.\nI love you!", "We're best friends!\nI love you lots!" };
+    static readonly string[] LevelUp = { "", "We're good friends now!\nI like you a lot!", "We're great friends now.\nI love you!", "We're best friends!\nI love you lots!" };
     static readonly string[] Pats = { "Purrrr.", "Yes, right there.", "Mrrp!", "More, please.", "Best day ever.", "Hehe." };
 
     readonly Random rng = new Random();
@@ -203,7 +203,7 @@ public class Pet : Window
         Find<Path>("Trunk").StrokeThickness = 49 + 3 * k;
         Find<Path>("Trunk").Data = Geometry.Parse(N("M{0:0.00},{2:0.00} L{1:0.00},{2:0.00}", 80 - 8 * k, 80.01 + 38 * k, 118 + 14 * k));
         Find<UIElement>("Haunch").Opacity = .5 * Clamp((k - .6) / .4);
-        Find<UIElement>("NapPawL").RenderTransform = new TranslateTransform(-18 * k, 0); Find<UIElement>("NapPawR").RenderTransform = new TranslateTransform(-20 * k, 0);
+        Find<UIElement>("NapPawL").RenderTransform = new TranslateTransform(-13 * k, 0); Find<UIElement>("NapPawR").RenderTransform = new TranslateTransform(-25 * k, 0);
         var pose = new Point[5]; for (int i = 0; i < 5; i++) pose[i] = new Point(TailNap[i, 0], TailNap[i, 1]);
         collarDrop = CollarDrop * (1 - k); // snug under the chin while lying down
         MoveTail(pose, k, SitFat - 4.5 * k, 0); Collar(-CollarEnd + (CollarEnd + 14) * k, CollarEnd + (37 - CollarEnd) * k, 0, true); // its end tucks under the cheek fur
@@ -272,12 +272,12 @@ public class Pet : Window
     static double Ease(double v) { v = Clamp(v); return v * v * v * (v * (6 * v - 15) + 10); }
     static string N(string f, params object[] v) { return string.Format(CultureInfo.InvariantCulture, f, v); }
     static readonly Geometry HeadShape = Geometry.Parse("M34.4,68.74 A46,36 0 1 1 125.6,68.74 Q127.6,75.5 131.2,80.2 Q127.4,81.6 123.4,81 Q124.2,84 123,87.4 Q119.6,88.2 116.8,87.4 Q116.6,90.2 114.8,92.8 Q109.6,95.4 101,98.7 A46,39 0 0 1 59,98.7 Q50.4,95.4 45.2,92.8 Q43.4,90.2 43.2,87.4 Q40.4,88.2 37,87.4 Q35.8,84 36.6,81 Q32.6,81.6 28.8,80.2 Q32.4,75.5 34.4,68.74 Z"); // the same outline as CatHead
-    static readonly Geometry MochiPaw = Geometry.Parse("M-4.06,0 L4.06,0 C6.63,0 7.8,-1.71 7.8,-4.39 C7.8,-9.27 4.84,-12.2 0,-12.2 C-4.84,-12.2 -7.8,-9.27 -7.8,-4.39 C-7.8,-1.71 -6.63,0 -4.06,0 Z"); // a small paw to walk on: a soft dome with a flat base
+    static readonly Geometry MochiPaw = Geometry.Parse("M-6.25,0 L6.25,0 C10.21,0 12.01,-2.39 12.01,-6.15 C12.01,-12.98 7.45,-17.08 0,-17.08 C-7.45,-17.08 -12.01,-12.98 -12.01,-6.15 C-12.01,-2.39 -10.21,0 -6.25,0 Z"); // a small paw to walk on: a soft dome with a flat base
     static readonly string[] FaceParts = { "Mark", "Muzzle", "Dots", "CatNose", "CatMouth", "Meow", "EyeL", "EyeR", "HappyL", "HappyR", "WhiskL", "WhiskR", "FoxMask", "FoxSnout", "Tabby", "CircletCharm", "PinkMark", "Jewel" };
     static readonly double[] FaceX = { 80, 80, 80, 80, 80, 80, 62, 98, 62, 98, 50, 110, 80, 80, 80, 80, 80, 80 };
     // The tail's centre line from root to tip: where it lies when sitting, and (behind the hips, to the side, height) when standing.
     static readonly double[,] TailSit = { { 98, 147 }, { 122, 147.5 }, { 141.5, 134 }, { 146, 108.5 }, { 151, 74 } };
-    static readonly double[,] TailUp = { { -26, 0, 112 }, { -42, 16, 104 }, { -50, 30, 84 }, { -44, 34, 64 }, { -52, 46, 40 } };
+    static readonly double[,] TailUp = { { -34.4, 0, 112 }, { -50.4, 16, 104 }, { -58.4, 30, 84 }, { -52.4, 34, 64 }, { -60.4, 46, 40 } };
     static readonly double[,] FoxSit = { { 100, 148 }, { 127, 147 }, { 145, 131 }, { 147, 104 }, { 146, 71 } };
     static readonly Geometry FoxHead = Geometry.Parse("M80,28 C107,28 125,41 127.5,61 C128.3,68 131.5,75 137,80.6 Q136.4,85 130.8,86.6 Q133.2,89 132.8,92 Q127.6,93.4 122.6,92.8 Q124,95 123.2,97.4 Q118.4,98.2 113.6,97.2 C110.5,98.8 107.3,100.1 104,101 C96,103.5 88,104.5 80,104.5 C72,104.5 64,103.5 56,101 C52.7,100.1 49.5,98.8 46.4,97.2 Q41.6,98.2 36.8,97.4 Q36,95 37.4,92.8 Q32.4,93.4 27.2,92 Q26.8,89 29.2,86.6 Q23.6,85 23,80.6 C28.5,75 31.7,68 32.5,61 C35,41 53,28 80,28 Z");
     double SitFat { get { return Fox ? 21.5 : 18.5; } }
@@ -315,10 +315,61 @@ public class Pet : Window
     double collarDrop = 4; const double CollarDrop = 4, CollarEnd = 35.5; // how far below the head it hangs, and where it ends at the shoulders while sitting
     void Collar(double from, double to, double tagAt, bool tag)
     {
-        Point t = Neck(tagAt);
+        Point t = Neck(tagAt); Find<Path>("RingEdge").Data = Find<Path>("RingBand").Data = null; Find<UIElement>("Collar").Clip = Find<UIElement>("CollarTag").Clip = null;
         Find<Path>("CollarEdge").Data = Around(from - .9, to + .9, 0); Find<Path>("CollarBand").Data = Around(from, to, 0);
         Find<Path>("StitchTop").Data = Around(from + 1, to - 1, -2); Find<Path>("StitchLow").Data = Around(from + 1, to - 1, 2);
         var charm = Find<UIElement>("CollarTag"); charm.RenderTransform = new TranslateTransform(t.X, t.Y + 2.4 - 6 * (1 - collarDrop / CollarDrop)); charm.Visibility = tag ? Visibility.Visible : Visibility.Hidden;
+    }
+    // While it walks around, the collar is a real ring around the neck: its ends go up under the cheeks, the stitches travel
+    // around with the body and the bell stays at the throat, so it swings to the side and then out of sight behind the neck.
+    // up blends from the sitting collar (0) to the ring (1); turn is how far the body has turned, in radians.
+    void Ring(double up, double turn)
+    {
+        double side = Math.Sin(turn), lean = side * (1.5 - .5 * side * side), deg = turn * 180 / Math.PI;
+        Find<Path>("CollarEdge").Data = Find<Path>("CollarBand").Data = null;
+        Find<Path>("RingEdge").Data = Band(1 + .9 / CollarEnd, 4.2, up, lean); Find<Path>("RingBand").Data = Band(1, 3.4, up, lean);
+        Find<Path>("StitchTop").Data = Stitches(-2, 36, up, lean, turn); Find<Path>("StitchLow").Data = Stitches(2, 39, up, lean, turn);
+
+        Point sit = Neck(0), ring = OnRing(turn, lean); ring.Y += 2.5 * side * side;
+        var t = new Point(sit.X + (ring.X - sit.X) * up, sit.Y + (ring.Y - sit.Y) * up + 2.4);
+        var charm = Find<UIElement>("CollarTag"); charm.RenderTransform = new TranslateTransform(t.X, t.Y);
+        double away = Math.Min(deg, 360 - deg), behind = Ease((away - 80) / 15);
+        charm.Visibility = away < 145 ? Visibility.Visible : Visibility.Hidden;
+        charm.Clip = behind <= 0 ? null : Without(new EllipseGeometry(new Point(80 + (StandHalf - 18) * side - 9 * (1 - behind) * Math.Sign(side) - t.X, 131 - StandChest - t.Y), StandChest, StandChest)); // the chest hides it
+        bool back = Math.Cos(turn) < -.8; var all = Find<UIElement>("Collar");
+        Panel.SetZIndex(all, back ? 1 : 0); all.Clip = back ? Without(HeadShape) : null; // seen from behind it lies over the body, but still under the head
+    }
+    static Geometry Without(Geometry hole) { return new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(-300, -300, 760, 760)), hole); }
+    static Point OnRing(double angle, double lean) { return new Point(80 + 3 * lean + 24.5 * Math.Sin(angle), 94 + 12.6 * Math.Cos(angle) + 3.5 * lean * Math.Sin(angle)); }
+    // A point on the collar: u runs from -1 (left end) to 1 (right end), wide from its upper edge (minus) to its lower one (plus).
+    Point OnCollar(double u, double wide, double up, double lean)
+    {
+        Point sit = Neck(CollarEnd * u), ring = OnRing(u * Math.PI / 2, lean); Vector outward = sit - new Point(80, 64 + collarDrop); outward.Normalize(); sit += outward * wide;
+        return new Point(sit.X + (ring.X - sit.X) * up, sit.Y + (ring.Y + wide - sit.Y) * up);
+    }
+    Geometry Band(double end, double half, double up, double lean)
+    {
+        var shape = new StreamGeometry();
+        using (var g = shape.Open())
+        {
+            g.BeginFigure(OnCollar(-end, -half, up, lean), true, true);
+            for (int i = 1; i <= 40; i++) g.LineTo(OnCollar(end * (i / 20.0 - 1), -half, up, lean), true, true);
+            for (int i = 40; i >= 0; i--) g.LineTo(OnCollar(end * (i / 20.0 - 1), half, up, lean), true, true);
+        }
+        return shape;
+    }
+    // count stitches go all the way around the neck; only the ones on the near side are drawn.
+    Geometry Stitches(double wide, int count, double up, double lean, double turn)
+    {
+        double end = 1 - 1 / CollarEnd, gap = 4.0 / count, moved = turn / (Math.PI / 2) / gap; moved -= Math.Floor(moved);
+        var shape = new StreamGeometry();
+        using (var g = shape.Open())
+            for (double u = -end + gap * (moved - 1); u < end; u += gap)
+            {
+                double from = Math.Max(u, -end), to = Math.Min(u + gap / 2, end); if (to - from < .002) continue;
+                g.BeginFigure(OnCollar(from, wide, up, lean), false, false); g.LineTo(OnCollar(to, wide, up, lean), true, false);
+            }
+        return shape;
     }
     // A curve around the neck. "wide" moves it toward the lower edge of the collar (plus) or the upper one (minus).
     Geometry Around(double from, double to, double wide)
@@ -369,11 +420,11 @@ public class Pet : Window
         // The sitting body narrows and melts into the standing one, which is already there behind it.
         Find<UIElement>("Body").Opacity = 1 - Clamp((up - .25) / .6); breath.ScaleX = 1 - .22 * up;
         Panel.SetZIndex(Find<UIElement>("Stand"), front < -.8 ? 1 : 0); // over the head only once the face has turned away
-        Find<Path>("Trunk").Data = Geometry.Parse(N("M{0:0.00},{2:0.00} L{1:0.00},{2:0.00}", x - 20 * side, x + 20 * side + .01, 114 + y + hop));
-        double bib = (front > 0 ? 7 + 15 * front : 7 * Clamp(1 + front / .5)) / 22;
-        Find<UIElement>("Bib").RenderTransform = new MatrixTransform(bib, 0, 0, 1, x + 36 * side - 80 * bib, y + hop);
-        Leg("FL", 19, -13, x, y, side, front, step, pace); Leg("FR", 19, 13, x, y, side, front, step + Math.PI, pace);
-        Leg("BL", -19, -13, x, y, side, front, step + Math.PI, pace); Leg("BR", -19, 13, x, y, side, front, step, pace);
+        Find<Path>("Trunk").StrokeThickness = 0; Find<Path>("Trunk").Data = Pear(new Point(x + StandHalf * side, 134 - StandChest + y + hop), StandChest, new Point(x - StandHalf * side, 136 - StandRump + y + hop), StandRump);
+        double bib = (front > 0 ? 7 + 15 * front : 7 * Clamp(1 + front / .5)) / 19.2;
+        Find<UIElement>("Bib").RenderTransform = new MatrixTransform(bib, 0, 0, 1, x + 39.5 * side - 80 * bib, y + hop);
+        Leg("FL", 23.5, -18, x, y, side, front, step, pace); Leg("FR", 23.5, 18, x, y, side, front, step + Math.PI, pace);
+        Leg("BL", -23.5, -18, x, y, side, front, step + Math.PI, pace); Leg("BR", -23.5, 18, x, y, side, front, step, pace);
 
         var pose = new Point[5];
         for (int i = 0; i < 5; i++)
@@ -393,9 +444,7 @@ public class Pet : Window
         // The head keeps looking your way for as long as it can, then turns past quickly.
         double deg = a * 180 / Math.PI, d = Math.Min(deg, 360 - deg);
         double yaw = (deg <= 180 ? 1 : -1) * (15 * Ease(d / 75) + 120 * Ease((d - 100) / 58)); TurnFace(yaw);
-        double around = Math.Sin(yaw * Math.PI / 180);
-        Collar(-CollarEnd + (CollarEnd - 27 - 10 * side) * up, CollarEnd - (CollarEnd - 27 + 10 * side) * up, Math.Max(-27 + 4 * up - 10 * side * up, Math.Min(27 - 4 * up - 10 * side * up, 30 * around)), Math.Abs(yaw) < 75);
-        Panel.SetZIndex(Find<UIElement>("Collar"), front < -.8 ? 1 : 0);
+        if (!Fox) Ring(up, a);
     }
     // Three quick tail flicks per twirl. Each runs up the tail, so the tip follows last and swings furthest.
     static readonly double[] FlickAt = { 1.65, 2.7, 3.75 }, FlickReach = { 0, 1, 5, 14, 24 };
@@ -479,6 +528,20 @@ public class Pet : Window
         Find<UIElement>("InnerL").Opacity = Find<UIElement>("InnerR").Opacity = Find<UIElement>("WispsL").Opacity = Find<UIElement>("WispsR").Opacity = Find<UIElement>("FoxInL").Opacity = Find<UIElement>("FoxInR").Opacity = 1 - Clamp((turned - 45) / 50);
         Find<UIElement>("BackFur").Opacity = .55 * Clamp((turned - 85) / 45);
     }
+    // The standing body is as round as the sitting one: a chest at the front, a bigger rump behind, and one smooth outline around both.
+    const double StandChest = 28, StandRump = 34, StandHalf = 21;
+    static Geometry Pear(Point a, double ra, Point b, double rb)
+    {
+        var shape = new StreamGeometry();
+        using (var g = shape.Open())
+            for (int i = 0; i < 120; i++)
+            {
+                double turn = i * Math.PI / 60; var way = new Vector(Math.Cos(turn), Math.Sin(turn));
+                Point p = (Vector)a * way + ra > (Vector)b * way + rb ? a + way * ra : b + way * rb;
+                if (i == 0) g.BeginFigure(p, true, true); else g.LineTo(p, true, true);
+            }
+        return shape;
+    }
     void Leg(string name, double along, double across, double x, double y, double side, double front, double step, double pace)
     {
         double swing = 6.5 * pace * Math.Sin(step), lift = 4 * pace * Math.Max(0, Math.Cos(step)), near = along * front - across * side;
@@ -486,7 +549,7 @@ public class Pet : Window
         var fur = ((SolidColorBrush)root.Resources["Fur"]).Color; var dark = ((SolidColorBrush)root.Resources["Tip"]).Color;
         float k = (float)(.75 * Clamp(-near / 16));
         Find<Path>("Shin" + name).Stroke = new SolidColorBrush(fur * (1 - k) + dark * k);
-        Find<Path>("Shin" + name).Data = Geometry.Parse(N("M{0:0.00},{1:0.00} L{2:0.00},{3:0.00}", top, 126 + y, foot, ground));
+        Find<Path>("Shin" + name).Data = Geometry.Parse(N("M{0:0.00},{1:0.00} L{2:0.00},{3:0.00}", top, 126 + y, foot, ground - 4.3));
         var paw = MochiPaw.Clone(); paw.Transform = new TranslateTransform(foot, ground + 6.6); Find<Path>("Foot" + name).Data = paw;
         Panel.SetZIndex(Find<UIElement>("Leg" + name), (int)near + 40);
     }
@@ -640,11 +703,11 @@ public class Pet : Window
         double up = t < LiftTime ? t / LiftTime : t > LickTime ? 1 - (t - LickTime) / LiftTime : 1;
         up = Math.Max(0, Math.Min(1, up)); up = up * up * (3 - 2 * up);
         double wave = t > LiftTime && t < LickTime ? (1 - Math.Cos((t - LiftTime) / OneLick * 2 * Math.PI)) / 2 : 0;
-        double px = 64 + 9 * up, py = 150.5 - (Fox ? 39 : 48.5) * up - 2.5 * wave;
+        double px = 59 + 14 * up, py = 150.5 - (Fox ? 39 : 48.5) * up - 2.5 * wave;
         Find<TranslateTransform>("LickPaw").X = px; Find<TranslateTransform>("LickPaw").Y = py;
         Find<ScaleTransform>("Tongue").ScaleY = wave;
         tilt.Angle = -4 * up + 3 * wave;
-        var arm = Geometry.Parse(N("M{0:0.0},{1:0.0} L{2:0.0},{3:0.0}", 60 - 3 * up, 149 - 14 * up, px - 1.5 * up, py + 3 * up));
+        var arm = Geometry.Parse(N("M{0:0.0},{1:0.0} L{2:0.0},{3:0.0}", 55 + 2 * up, 149 - 14 * up, px - 1.5 * up, py + 3 * up));
         Find<Path>("LickArm").Data = arm; Find<Path>("LickEdge").Data = arm;
     }
     void PetMe()

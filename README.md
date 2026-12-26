@@ -64,7 +64,7 @@ Biscuit isn't a ready-made app. Each time you open it, Windows PowerShell, which
 
 You can read everything it does: `Biscuit.cs` is the pet, `cat.xaml` is the drawing, `Biscuit.ps1` starts it, and `Install.ps1` and `Uninstall.ps1` add and remove it.
 
-This is version 1.2. To see which one you have, right-click your pet and look at the bottom of the menu.
+This is version 1.3. To see which one you have, right-click your pet and look at the bottom of the menu.
 
 ## Change what it says
 
